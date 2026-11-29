@@ -5689,7 +5689,7 @@ class Handler(BaseHTTPRequestHandler):
             playout_http(self); return
         length = int(self.headers.get("Content-Length", 0))
         raw_body = self.rfile.read(length)
-        if urllib.parse.urlparse(self.path).path in ("/api/announcements/settings","/api/announcements/test"):
+        if urllib.parse.urlparse(self.path).path in ("/api/announcements/settings","/api/announcements/test","/api/announcements/mute"):
             if (not announcement_lan(self) or self.headers.get("Origin")!="http://"+self.headers.get("Host","")
                 or self.headers.get("Content-Type")!="application/json" or not 0<length<=4096):
                 self.send_error(403); return
