@@ -5124,6 +5124,52 @@ def ariya_control(action,temperature_c):
         except (OSError,ValueError,RuntimeError,subprocess.TimeoutExpired):
             return {"ok":False,"detail":"Nissan climate command failed. Verify the car's actual state."}
 
+# Alexa pilot: passive cache export and LAN-only proxy. Never invoke cloud reads here.
+def announcement_lan(handler, loopback=False):
+    import ipaddress
+    try:
+        ip=ipaddress.ip_address(handler.client_address[0])
+        allowed=ip.is_loopback if loopback else (ip.is_loopback or ip in ipaddress.ip_network("10.0.0.0/24"))
+        return (allowed and not _remote_request(handler)
+                and not any(handler.headers.get(k) for k in ("Forwarded","X-Forwarded-For","X-Forwarded-Host","X-Forwarded-Proto","X-Real-IP"))
+                and handler.headers.get("Host") in ("10.0.0.34:8765","localhost:8765","127.0.0.1:8765"))
+    except ValueError:
+        return False
+
+def announcement_cache():
+    import copy
+    out={}
+    for key,lock,cache,field in (
+        ("home_connect",HOME_CONNECT_LOCK,HOME_CONNECT_CACHE,"data"),
+        ("ariya",NISSAN_LOCK,NISSAN_CACHE,"value"),
+        ("zappi",MYENERGI_LOCK,MYENERGI_CACHE,"value"),
+        ("fridge",SMARTTHINGS_LOCK,SMARTTHINGS_CACHE,"value")):
+        if not lock.acquire(blocking=False):
+            continue
+        try:
+            value=copy.deepcopy(cache.get(field))
+            if not isinstance(value,dict): continue
+            if key=="home_connect":
+                value["sse_connected"]=HOME_CONNECT_SSE_CONNECTED
+                value["stale"]=bool(value.get("stale") or time.monotonic()>=cache["expires"] or HOME_CONNECT_RATE_LIMIT_UNTIL>time.monotonic())
+            out[key]=value
+        finally:
+            lock.release()
+    return out
+
+def announcement_proxy(handler, path, raw=None):
+    if not announcement_lan(handler):
+        handler.send_error(403); return
+    try:
+        req=urllib.request.Request("http://127.0.0.1:8766/"+path,data=raw,
+            headers={"Content-Type":"application/json"} if raw is not None else {})
+        with urllib.request.urlopen(req,timeout=5) as response:
+            data=response.read(200001)
+        if len(data)>200000: raise ValueError()
+        handler.send_bytes(data)
+    except Exception:
+        handler.send_error(503,"Announcement pilot unavailable")
+
 class Handler(BaseHTTPRequestHandler):
     def send_bytes(self, data, content_type="application/json"):
         self.send_response(200)
@@ -5144,6 +5190,18 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
+        if path == "/api/announcements/cache":
+            if not announcement_lan(self,loopback=True): self.send_error(403); return
+            self.send_bytes(json.dumps(announcement_cache()).encode()); return
+        if path == "/api/announcements/status":
+            announcement_proxy(self,"status"); return
+        if path == "/announcements.html":
+            if not announcement_lan(self): self.send_error(403); return
+            try:
+                with open(os.path.expanduser("~/eldoret-alexa/pilot/announcements.html"),"rb") as f:
+                    self.send_bytes(f.read(200000),"text/html; charset=utf-8")
+            except OSError: self.send_error(503,"Announcement page not installed")
+            return
         if path == "/api/design-centre":
             if _remote_request(self): self.send_error(403); return
             try:
@@ -5631,6 +5689,11 @@ class Handler(BaseHTTPRequestHandler):
             playout_http(self); return
         length = int(self.headers.get("Content-Length", 0))
         raw_body = self.rfile.read(length)
+        if urllib.parse.urlparse(self.path).path in ("/api/announcements/settings","/api/announcements/test"):
+            if (not announcement_lan(self) or self.headers.get("Origin")!="http://"+self.headers.get("Host","")
+                or self.headers.get("Content-Type")!="application/json" or not 0<length<=4096):
+                self.send_error(403); return
+            announcement_proxy(self,urllib.parse.urlparse(self.path).path.rsplit("/",1)[-1],raw_body); return
         if self.path == "/login":
             form=urllib.parse.parse_qs(raw_body.decode("utf-8",errors="replace"))
             password=(form.get("password") or [""])[0]
