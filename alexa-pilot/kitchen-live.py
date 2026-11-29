@@ -74,14 +74,14 @@ def deliver(kind,stamp):
     speak(kind)
 def main():
     # Never announce from historical events. Adopt an already-running cycle silently.
-    baseline=None; active=False; last=None
+    baseline=None; active=False; last=None; seen=set()
     log("Kitchen announcements service starting; 22:00–07:00 quiet hours")
     while True:
         try:
             p,state=snapshot()
             now=time.time()
             if baseline is None or last is None or now-last>90 or now<last:
-                baseline=now
+                baseline=now; seen.clear()
                 active=state in ("Run","Pause","Paused")
                 log("Armed:",state,"existing cycle adopted" if active else "waiting for start")
             else:
@@ -90,7 +90,9 @@ def main():
                     if e.get("name")!=NAME: continue
                     try: stamp=ts(e["at"])
                     except (KeyError,ValueError,TypeError,AttributeError): continue
-                    if baseline<stamp<=now and now-stamp<=90: events.append((stamp,e))
+                    identity=(e.get('at'),e.get('event'),e.get('value'))
+                    if baseline<stamp<=now and now-stamp<=90 and identity not in seen:
+                        seen.add(identity); events.append((stamp,e))
                 for stamp,e in sorted(events,key=lambda item:item[0]):
                     k,v=e.get("event"),e.get("value")
                     if k=="Event" and v=="ProgramAborted": active=False
@@ -98,7 +100,7 @@ def main():
                         active=True; deliver("start",stamp)
                     elif k=="Event" and v=="ProgramFinished" and active:
                         active=False; deliver("finish",stamp)
-                baseline=now
+                seen={x for x in seen if now-ts(x[0])<=90}
             last=now
         except Exception as e:
             log("Feed/delivery unavailable:",type(e).__name__)
