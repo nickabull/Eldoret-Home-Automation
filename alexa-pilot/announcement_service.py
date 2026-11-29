@@ -50,6 +50,8 @@ def loop():
                              "event disabled" if not CFG["events"][e] else
                              "room disabled" if not CFG["kitchen"] else
                              "quiet hours" if quiet(CFG,now) else "dry run: would announce")
+                    if e.endswith("_dishwasher") and any(x.get("event")==e and x.get("result")!="duplicate suppressed" and 0<=now-x.get("at",0)<1800 for x in LOG if isinstance(x,dict)):
+                        outcome="duplicate suppressed"
                     audit(e,outcome)
                 HEALTH.update(state="observing cached data",last_poll=now,
                               sources={k:bool(data.get(k)) for k in ("home_connect","ariya","zappi","fridge")})
@@ -70,7 +72,7 @@ class Handler(BaseHTTPRequestHandler):
         with LOCK:
             self.reply({"config":CFG,"health":HEALTH,"activity":LOG[-30:],"mode":"dry-run"})
     def do_POST(self):
-        if self.path not in ("/settings","/test"): self.send_error(404); return
+        if self.path not in ("/settings","/test","/mute"): self.send_error(404); return
         try:
             n=int(self.headers.get("Content-Length","0"))
             if not 0<n<=4096 or self.headers.get("Content-Type")!="application/json":
@@ -83,6 +85,12 @@ class Handler(BaseHTTPRequestHandler):
                     CFG.update(cfg)
                     DETECTOR.reset()
                     audit("settings","saved; baseline reset")
+                elif self.path=="/mute":
+                    if p!={"confirm":True}: raise ValueError()
+                    CFG["enabled"]=False
+                    DETECTOR.reset()
+                    save("settings.json",CFG)
+                    audit("settings","master muted")
                 else:
                     if p!={"confirm":True}: raise ValueError()
                     if quiet(CFG,time.time()):
