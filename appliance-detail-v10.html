@@ -1,7 +1,22 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#071520"><title>Appliance 1.1 · Eldoret</title><style>
 *{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#061522;color:#f1f8ff;font:15px/1.35 system-ui,-apple-system,sans-serif}body:before{content:"";position:fixed;inset:0;z-index:-2;background:url('/eldoret-appliances.jpg') center/cover no-repeat}body:after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#061522e6 0%,#061522a0 53%,#06152216 100%)}header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 15px;background:#071b2ce8;border-bottom:1px solid #72b7ce55}header strong{font-size:20px;letter-spacing:.09em}header small{display:block;font-size:10px;letter-spacing:.13em;color:#b9d7e5}.tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}button,a{font:inherit;color:inherit}button,.tools a{padding:9px 13px;border:1px solid #6ba8bc;border-radius:9px;background:#18576c;text-decoration:none;font-weight:800;cursor:pointer}button:disabled{opacity:.55;cursor:default}#checked{font-size:11px;color:#b4cedc}main{padding:12px 15px;display:grid;gap:10px;max-width:1600px;margin:auto}.hero,.detail{width:min(900px,70%);border:1px solid #7cb0c75c;border-radius:13px;background:#071e30b8;padding:13px 16px}.hero{display:flex;justify-content:space-between;align-items:center;gap:12px}.ey{font-size:10px;font-weight:800;letter-spacing:.14em;color:#9de2db}h1{font-size:clamp(25px,3.2vw,40px);margin:3px 0}h3{font-size:16px;margin:8px 0}.hc-subtitle{font-size:12px;color:#b9cfda;margin:4px 0}.readout{text-align:right}.readout strong{display:block;font-size:clamp(20px,2.5vw,32px);margin-top:5px}.pill{font-size:11px;font-weight:800;display:inline-block;padding:5px 9px;border:1px solid #7597a7;border-radius:20px;color:#d4e4ee}.pill[data-state=good]{color:#a9f3cf;border-color:#52ae87;background:#134d3d}.readout [data-state=active]{color:#ffdb58}.readout [data-state=bad]{color:#ff9292}.hc-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.hc-tabs button{background:#16384bd9;font-size:13px;padding:8px 11px}.hc-tabs button[aria-selected=true]{background:#22616b;border-color:#8be1e1}.hc-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0}.hc-pair{border:1px solid #6b9cb34a;border-radius:8px;padding:8px 10px;background:#12364b91;min-width:0}.hc-pair dt{font-size:11px;color:#b8cedb}.hc-pair dd{font-size:16px;font-weight:750;margin:3px 0 0;overflow-wrap:anywhere}.hc-notice,.hc-event{padding:9px 10px;background:#15364b99;border-radius:8px;color:#cee1eb;font-size:12px}.hc-event{display:flex;justify-content:space-between;gap:10px;margin:4px 0}.hc-action{margin:4px;font-size:12px}.foot{font-size:11px;color:#c1d8e5;margin:0}.detail{min-height:0}.hc-details-view{min-height:0;overflow:auto;max-height:calc(100dvh - 225px)}@media(display-mode:standalone){header{padding-top:max(32px,calc(env(safe-area-inset-top,0px) + 8px))}.hc-details-view{max-height:calc(100dvh - 260px)}}@media(max-width:800px){.hero,.detail{width:100%}header{flex-wrap:wrap}.tools a,.tools button{font-size:12px;padding:7px}}@media(max-width:520px){.hero{align-items:flex-start;flex-wrap:wrap}.readout{text-align:left}.hc-details-view{max-height:none}.hc-pairs{grid-template-columns:1fr}.tools{width:100%}}
+</style><style id="dishwasher-cockpit-v1">
+body.dishwasher-page .hero,body.dishwasher-page .detail{width:min(950px,76%)}
+body.dishwasher-page .hc-details-view{max-height:calc(100dvh - 225px)}
+.dw-overview{display:grid;gap:10px}.dw-main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:10px;align-items:stretch}
+.dw-timer,.dw-info,.dw-maint{background:linear-gradient(145deg,#0a2a3be8,#061b2cb8);border:1px solid #6c9fb65d;border-radius:12px;padding:12px 14px;min-width:0}
+.dw-timer{text-align:center;display:flex;flex-direction:column;justify-content:center;gap:5px}.dw-timer .dw-digits{font-size:clamp(38px,6.6vw,84px);line-height:1;font-weight:780;letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:#e5fbff}
+.dw-timer[data-state="active"] .dw-digits{color:#ffdb58}.dw-timer[data-state="good"] .dw-digits{color:#9fe7c8}.dw-timer[data-state="stale"] .dw-digits{color:#c3d1da}
+.dw-caption{color:#b5cedb;font-size:11px;font-weight:700;letter-spacing:.075em;text-transform:uppercase}.dw-finish{font-size:13px;color:#c1e8e8;margin:0}
+.dw-progress{height:8px;width:100%;border:0;border-radius:9px;overflow:hidden;background:#0b2036;accent-color:#8de4c0}
+.dw-info h3{margin:0 0 8px;font-size:18px}.dw-info .hc-pairs{gap:5px}.dw-info .hc-pair{padding:6px 8px}
+.dw-maintenance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dw-maint{padding:9px 12px}.dw-maint-label{font-size:11px;color:#b5d9e9;font-weight:800;letter-spacing:.05em}.dw-maint-value{font-size:17px;font-weight:800;margin:4px 0;color:#d2dfe5}
+.dw-maint[data-state="warning"] .dw-maint-value{color:#ffdb58}.dw-maint[data-state="bad"] .dw-maint-value{color:#ff9b9b}.dw-maint[data-state="good"] .dw-maint-value{color:#a4f5cb}.dw-maint-detail{font-size:10px;color:#a9c5d3;margin:0}
+.dw-note{font-size:11px;color:#c7dbe5;margin:0}.dw-controls-note{font-size:11px;border:1px solid #779dad40;border-radius:8px;padding:7px 10px;background:#071d30a0;color:#d3e5e9}
+@media(display-mode:standalone){body.dishwasher-page .hc-details-view{max-height:calc(100dvh - 260px)}}@media(max-width:800px){body.dishwasher-page .hero,body.dishwasher-page .detail{width:100%}}
+@media(max-width:560px){.dw-main{grid-template-columns:1fr}.dw-maintenance{grid-template-columns:1fr}.dw-timer .dw-digits{font-size:50px}}
 </style></head><body><header><div><strong>ELDORET · APPLIANCE 1.1</strong><small>HOME CONNECT · MONITORING</small></div><div class="tools"><span id="checked">Checking…</span><button id="pageRefresh">↻ REFRESH</button><a href="appliance-menu.html">APPLIANCES</a><a href="nerd-control.html">⌂ NERD CENTRAL</a></div></header><main><section class="hero"><div><div class="ey">LIVE APPLIANCE STATUS</div><h1 id="hcDialogTitle">Appliance</h1><p class="hc-subtitle" id="hcDialogSubtitle">Checking connection…</p></div><div class="readout"><span class="pill" id="connection">CHECKING</span><strong id="operating">—</strong></div></section><section class="detail"><nav class="hc-tabs" aria-label="Appliance details"><button data-tab="overview" aria-selected="true">Overview</button><button data-tab="programmes" aria-selected="false">Programmes</button><button data-tab="settings" aria-selected="false">Settings</button><button data-tab="activity" aria-selected="false">Activity</button><button data-tab="controls" aria-selected="false">Controls</button></nav><div class="hc-details-view" id="hcDetailContent" aria-live="polite">Loading appliance data from Bulldog…</div></section><p class="foot">Monitoring only · reported values from Home Connect · no remote appliance activation</p></main><script>
-(()=>{const $=id=>document.getElementById(id);const chosen=new URLSearchParams(location.search).get("name");let busy=false,current=null,currentTab='overview',currentDetail=null,latest=[],events=[];
+(()=>{const $=id=>document.getElementById(id);const chosen=new URLSearchParams(location.search).get("name");let busy=false,current=null,currentTab='overview',currentDetail=null,latest=[],events=[],health={stale:true,sse_connected:false};const isMainDish=chosen==='Main Kitchen Dishwasher';if(isMainDish)document.body.classList.add('dishwasher-page');
 const states={Inactive:'Idle',Ready:'Ready',Run:'Running',Finished:'Finished',Pause:'Paused',DelayedStart:'Scheduled',Error:'Attention needed'};
 const fmt=v=>typeof v==='string'?v.split('.').pop():String(v);
 const label=k=>String(k).replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_/g,' ');
@@ -11,7 +26,7 @@ const value=v=>typeof v==='boolean'?(v?'Yes':'No'):v===null||v===undefined?'—'
 function pair(parent,name,v){const wrap=add(parent,'div','','hc-pair');add(wrap,'dt',name);add(wrap,'dd',value(v));}
 function render(result){
  const devices=Array.isArray(result.devices)?result.devices:[];
- latest=devices;events=Array.isArray(result.events)?result.events:[];
+ latest=devices;events=Array.isArray(result.events)?result.events:[];health={stale:!!result.stale,sse_connected:result.sse_connected===true,checked_at:result.checked_at,last_event_at:result.last_event_at};
  const next=devices.find(d=>d.name===chosen);
  $('checked').textContent=result.checked_at?'Source checked '+new Date(result.checked_at).toLocaleTimeString('en-GB'):'Source time unavailable';
  if(!next){current=null;$('connection').textContent='DATA UNAVAILABLE';$('connection').dataset.state='unknown';$('operating').textContent='Unknown';$('operating').dataset.state=''; $('hcDialogSubtitle').textContent='No live data';$('hcDetailContent').textContent=result.error||'No current reading for this appliance.';return;}
@@ -28,10 +43,54 @@ async function loadDetail(){if(!current)return;const name=current.name;
   finally{clearTimeout(timer);}
   if(!r.ok)throw Error();const result=await r.json();if(current&&current.name===name){currentDetail=result;drawDetail();}
  }catch(_){if(current&&current.name===name){currentDetail={error:'Details temporarily unavailable'};drawDetail();}}}
+const dwNames={Intensiv70:'Intensive 70°C',Auto2:'Auto',Eco50:'Eco 50°C',NightWash:'Night wash',Kurz60:'Short 60°C',Glas40:'Glass 40°C',Quick45:'Quick 45°C',PreRinse:'Pre-rinse',MachineCare:'Machine care'};
+const dwOption=(d,k)=>(d.program_options||[]).find(x=>x.key===k)?.value;
+const dwProgram=d=>d.active_program?(dwNames[fmt(d.active_program)]||label(fmt(d.active_program))):'Not reported';
+function dwCountdown(d,h,now){
+ const state=fmt(d.status?.OperationState||'Unknown');const raw=dwOption(d,'RemainingProgramTime');const stamp=Date.parse(d.remaining_updated_at||'');const valid=typeof raw==='number'&&Number.isFinite(raw)&&raw>=0&&raw<=86340&&Number.isFinite(stamp);
+ const since=valid?Math.max(0,(now-stamp)/1000):0, fresh=d.connected&&!h.stale&&h.sse_connected&&valid&&since<180;
+ if(!d.connected||h.stale)return{seconds:valid?raw:null,state:'stale',caption:'LAST REPORTED TIME',finish:null};
+ if(state==='Finished')return{seconds:null,state:'good',caption:'CYCLE COMPLETE',finish:null};
+ if(state!=='Run'&&state!=='Pause'&&state!=='DelayedStart')return{seconds:null,state:'idle',caption:'NOT RUNNING',finish:null};
+ if(!valid)return{seconds:null,state:'stale',caption:'AWAITING APPLIANCE TIME',finish:null};
+ if(state==='Pause'||state==='DelayedStart')return{seconds:raw,state:'idle',caption:state==='Pause'?'PAUSED · TIME REMAINING':'SCHEDULED · PROGRAMME TIME',finish:null};
+ const seconds=fresh?Math.max(0,Math.ceil(raw-since)):raw;
+ const estimated=dwOption(d,'RemainingProgramTimeIsEstimated')===true;
+ return{seconds,state:fresh?'active':'stale',caption:fresh?(estimated?'ESTIMATED TIME LEFT':'TIME REMAINING'):'LAST REPORTED TIME',finish:fresh&&seconds>0?new Date(now+seconds*1000):null};
+}
+function dwClock(s){if(s===null)return '—:—';const t=Math.max(0,Math.round(s));return [Math.floor(t/3600),Math.floor(t%3600/60),t%60].map(x=>String(x).padStart(2,'0')).join(':');}
+function updateDwTimer(){if(!current||!isMainDish||currentTab!=='overview')return;const el=$('dwTimer');if(!el)return;const v=dwCountdown(current,health,Date.now());el.dataset.state=v.state;$('dwDigits').textContent=v.caption==='CYCLE COMPLETE'?'DONE':dwClock(v.seconds);$('dwCaption').textContent=v.caption;$('dwFinish').textContent=v.finish?'Expected finish '+v.finish.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):v.seconds===0&&v.state==='active'?'Waiting for appliance to confirm completion':v.state==='stale'?'Time can change; waiting for fresh telemetry':v.caption==='NOT RUNNING'?'Ready for the next cycle':v.caption==='CYCLE COMPLETE'?'Unload when ready':'';}
+function dwMaintenance(d,keys){
+ const eventMap=d.maintenance||{};const present=[];const observed=[];
+ for(const k of keys){const v=eventMap[k];if(!v||!v.value)continue;const state=fmt(v.value);observed.push(v);
+ if(state==='Present'||state==='Confirmed')present.push(k);}
+ if(present.some(k=>/Lack|Blocked/.test(k)))return {state:'bad',value:'REFILL NOW',detail:'Appliance reported empty'};
+ if(present.length)return {state:'warning',value:'ATTENTION',detail:'Appliance reported a maintenance warning'};
+ if(observed.length&&observed.every(x=>fmt(x.value)==='Off'))return {state:'good',value:'CLEARED',detail:'Latest observed warning cleared'};
+ return {state:'unknown',value:'NOT REPORTED',detail:'Waiting for an appliance event'};
+}
+function drawDwOverview(d,s,out){
+ const wrap=add(out,'div','','dw-overview'),main=add(wrap,'div','','dw-main');
+ const timer=add(main,'section','','dw-timer');timer.id='dwTimer';
+ const cap=add(timer,'div','TIME REMAINING','dw-caption');cap.id='dwCaption';
+ const digits=add(timer,'div','—:—','dw-digits');digits.id='dwDigits';
+ const finish=add(timer,'p','','dw-finish');finish.id='dwFinish';
+ const pct=dwOption(d,'ProgramProgress');if(typeof pct==='number'&&Number.isFinite(pct)&&pct>=0&&pct<=100){const meter=add(timer,'progress','','dw-progress');meter.max=100;meter.value=pct;meter.setAttribute('aria-label','Programme progress');add(timer,'p',Math.round(pct)+'% complete · appliance reported','dw-note');}else add(timer,'p','Progress shown when reported by the dishwasher','dw-note');
+ const info=add(main,'section','','dw-info');add(info,'h3',dwProgram(d));
+ const grid=add(info,'dl','','hc-pairs');pair(grid,'Operating state',states[fmt(s.OperationState)]||fmt(s.OperationState||'Unknown'));pair(grid,'Door',s.DoorState?fmt(s.DoorState):'Unknown');pair(grid,'Remote control',s.RemoteControlActive===true?'Available':s.RemoteControlActive===false?'Disabled':'Unknown');pair(grid,'Remote start',s.RemoteControlStartAllowed===true?'Enabled':s.RemoteControlStartAllowed===false?'At appliance: enable':'Unknown');
+ const m=add(wrap,'div','','dw-maintenance');
+ for(const [title,keys] of [['DISHWASHER SALT',['SaltNearlyEmpty','SaltLack','ProgramBlockedSaltLack']],['RINSE AID',['RinseAidNearlyEmpty','RinseAidLack']],['MACHINE CARE',['MachineCareReminder','MachineCareAndFilterCleaningReminder','MachineCareAndLowMaintenanceFilterCleaningReminder','SmartFilterCleaningReminder']]]){
+   const data=dwMaintenance(d,keys);const card=add(m,'section','','dw-maint');card.dataset.state=data.state;add(card,'div',title,'dw-maint-label');add(card,'div',data.value,'dw-maint-value');add(card,'p',data.detail,'dw-maint-detail');
+ }
+ add(wrap,'p','Consumables report warnings, not fill percentages. No warning received does not prove they are full.','dw-note');
+ add(wrap,'p','MONITORING MODE · Controls stay disabled until dishwasher-specific Home Connect permission and physical remote-start readiness are confirmed.','dw-controls-note');
+ updateDwTimer();
+}
 function drawDetail(){if(!current)return;const d=current,s=d.status||{},out=$('hcDetailContent');out.replaceChildren();$('connection').textContent=d.connected?'CONNECTED':'UNAVAILABLE';$('connection').dataset.state=d.connected?'good':'unknown';$('operating').textContent=d.connected?(states[fmt(s.OperationState)]||fmt(s.OperationState||'Unknown')):'Unknown';$('operating').dataset.state=fmt(s.OperationState)==='Run'?'active':fmt(s.OperationState)==='Error'?'bad':'';
  $('hcDialogTitle').textContent=d.name;$('hcDialogSubtitle').textContent=[d.brand,d.model,d.connected?'Connected':'Offline'].filter(Boolean).join(' · ');
  document.querySelectorAll('.hc-tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===currentTab?'true':'false'));
  if(currentTab==='overview'){
+   if(isMainDish){drawDwOverview(d,s,out);return;}
    const grid=add(out,'dl','','hc-pairs');
    pair(grid,'Operating state',states[fmt(s.OperationState)]||fmt(s.OperationState||'Unknown'));
    pair(grid,'Active programme',d.active_program?fmt(d.active_program):'None');
@@ -76,11 +135,11 @@ function drawDetail(){if(!current)return;const d=current,s=d.status||{},out=$('h
 }
 async function refresh(){if(busy)return;busy=true;$('pageRefresh').disabled=true;const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),20000);
  try{const r=await fetch('/api/home-connect/status',{cache:'no-store',signal:ctrl.signal});if(!r.ok)throw Error();render(await r.json());}
- catch(_){$('connection').textContent='DATA UNAVAILABLE';$('connection').dataset.state='unknown';$('operating').textContent='Last reading';$('operating').dataset.state='';$('checked').textContent='Refresh failed';$('hcDialogSubtitle').textContent='Home Connect is temporarily unavailable';if(!current)$('hcDetailContent').textContent='Try Refresh.';}
+ catch(_){health.stale=true;updateDwTimer();$('connection').textContent='DATA UNAVAILABLE';$('connection').dataset.state='unknown';$('operating').textContent='Last reading';$('operating').dataset.state='';$('checked').textContent='Refresh failed';$('hcDialogSubtitle').textContent='Home Connect is temporarily unavailable';if(!current)$('hcDetailContent').textContent='Try Refresh.';}
  finally{clearTimeout(timer);$('pageRefresh').disabled=false;busy=false;}}
 $('pageRefresh').addEventListener('click',refresh);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
-$('hcDialogTitle').textContent=chosen||'Appliance';if(['Left Oven','Right Oven','Hob','Hood','Main Kitchen Dishwasher','Back Kitchen Dishwasher'].includes(chosen)){refresh();setInterval(()=>{if(!document.hidden)refresh();},60000);}else{$('hcDetailContent').textContent='Choose an appliance from the appliance menu.';$('pageRefresh').disabled=true;}
+$('hcDialogTitle').textContent=chosen||'Appliance';if(['Left Oven','Right Oven','Hob','Hood','Main Kitchen Dishwasher','Back Kitchen Dishwasher'].includes(chosen)){refresh();setInterval(()=>{if(!document.hidden)refresh();},60000);if(isMainDish)setInterval(()=>{if(!document.hidden)updateDwTimer();},1000);}else{$('hcDetailContent').textContent='Choose an appliance from the appliance menu.';$('pageRefresh').disabled=true;}
 })();
 
 </script><script src="kiosk.js?v=3"></script></body></html>
