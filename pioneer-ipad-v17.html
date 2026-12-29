@@ -102,6 +102,7 @@ main{gap:8px;padding:8px 10px}
 .knob[data-dragging="true"]{cursor:grabbing;filter:brightness(1.09);box-shadow:0 8px 26px #000a,0 0 0 4px #409ca08c,0 0 28px #5bddbd42}
 .knob[data-dragging="true"] .knobPointer{transition:none}
 .knob:disabled{cursor:not-allowed;filter:saturate(.8)}
+.knob:disabled[data-pending="true"]{opacity:1;cursor:progress;filter:none;box-shadow:0 8px 26px #000a,0 0 0 4px #d9bb6580,0 0 23px #ffd8582b}
 .knobGuide{line-height:1.25;font-size:10px;color:#c5dde5}
 @media(prefers-reduced-motion:reduce){.knob,.knobPointer{transition:none}}
 </style></head><body><div class="stage">
@@ -193,7 +194,9 @@ async function send(action,requestedSteps=1){
  if(action==='mute_toggle'){if(muted===null)return;action=muted?'mute_off':'mute_on'}
  const isVolume=action==='volume_up'||action==='volume_down',direction=action==='volume_up'?1:-1;
  const count=isVolume?limitVolumeSteps(direction,requestedSteps):1;let sent=0,reply='',lastCommand=null,stopReason='';
- busy=true;buttons();
+ const target=isVolume&&indicatedVolume!==null?Math.max(0,indicatedVolume+direction*count):null;
+ const pendingDial=()=>{if(!isVolume)return;$('knob').dataset.pending='true';if(target!==null){knobPosition(target);$('volume').textContent=String(target);}$('volumeLabel').textContent='REQUESTED · '+sent+'/'+count+' SENT';};
+ busy=true;pendingDial();buttons();
  try{
   for(let i=0;i<count;i++){
    if(isVolume&&lastControlAt){const pause=Math.max(0,1350-(Date.now()-lastControlAt));if(pause){say('Waiting for receiver command interval…');await new Promise(resolve=>setTimeout(resolve,pause));}if(document.hidden){stopReason='Page not visible';break;}}
@@ -203,13 +206,14 @@ async function send(action,requestedSteps=1){
    const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Command not accepted');sent++;reply=j.reply||'';lastCommand=j.command||action;
    if(isVolume&&indicatedVolume!==null){
      const expected=Math.max(0,indicatedVolume+direction);
-     indicatedVolume=expected;drawVolume(indicatedVolume,true);
+     indicatedVolume=expected;volumeEstimated=true;
      // A transport acknowledgement is not a volume reading. Only continue a
      // multi-step gesture when the receiver actually replied with the expected VOL code.
      const match=String(reply).trim().match(/^VOL(\d{1,3})$/i);
      const observed=match?calibratedLevel(Number(match[1])):null;
      if(i+1<count&&observed!==expected){stopReason='No matching receiver volume reply';break;}
    }
+   if(isVolume)pendingDial();
    if(action==='mute_on'||action==='mute_off'){
      muted=action==='mute_on';muteEstimated=true;
      $('muted').textContent=muted?'MUTED · ESTIMATED':'NOT MUTED · ESTIMATED';
@@ -219,14 +223,14 @@ async function send(action,requestedSteps=1){
   if(isVolume&&(count>1||stopReason))say(sent+' of '+count+' volume steps sent'+(stopReason?' · '+stopReason+'. Remaining steps not sent':'')+'. REFRESH confirms actual level.');
   else say(action.startsWith('source_')?'Source command '+(lastCommand||action)+' sent; '+(reply?'receiver reply: '+reply:'no receiver reply')+'. Press REFRESH to confirm the current source.':'Command sent'+(reply?' · receiver reply: '+reply:' · no receiver reply')+'. REFRESH confirms actual receiver state.');
  }catch(e){say((sent?sent+' step(s) sent; stopped: ':'Command failed: ')+e.message+'. No automatic retry.')}
- finally{busy=false;buttons();}
+ finally{if(isVolume){$('knob').dataset.pending='false';restoreVolume();}busy=false;buttons();}
 }
 function propose(action,title,desc){if(!online||busy)return;cancel();pending=action;$('confirmTitle').textContent=title;$('confirmText').textContent=desc;$('confirm').hidden=false;timer=setTimeout(cancel,10000)}
 function knobPoint(e){const r=$('knob').getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;return {angle:Math.atan2(dx,-dy)*180/Math.PI,radius:Math.hypot(dx,dy)/Math.max(1,r.width/2),y:e.clientY};}
 function previewSteps(d){const unit=d.mode==='linear'?14:18,threshold=unit*2/3,mag=Math.abs(d.delta);if(mag<threshold)return 0;const sign=Math.sign(d.delta);return sign*limitVolumeSteps(sign,Math.min(3,1+Math.floor((mag-threshold)/unit)));}
 function showPreview(d){const count=previewSteps(d);d.steps=count;if(!count){restoreVolume();return;}if(indicatedVolume!==null){const target=Math.max(0,indicatedVolume+count);knobPosition(target);$('volume').textContent=String(target);}const word=count>0?'UP':'DOWN';$('volumeLabel').textContent='RELEASE: '+word+' '+Math.abs(count)+' STEP'+(Math.abs(count)===1?'':'S');}
 function updateDrag(e){if(!drag||e.pointerId!==drag.id)return;const p=knobPoint(e);if(drag.mode==='linear'){drag.delta+=drag.lastY-p.y;drag.lastY=p.y;drag.delta=Math.max(-42,Math.min(42,drag.delta));}else if(p.radius>=.25){if(drag.lastAngle!==null){let d=p.angle-drag.lastAngle;if(d>180)d-=360;if(d< -180)d+=360;drag.delta+=d;}drag.lastAngle=p.angle;drag.delta=Math.max(-54,Math.min(54,drag.delta));}else drag.lastAngle=null;showPreview(drag);}
-function finishDrag(e,commit){if(!drag||e.pointerId!==drag.id)return;if(commit)updateDrag(e);const steps=drag.steps;drag=null;$('knob').dataset.dragging='false';restoreVolume();if(commit&&steps)send(steps>0?'volume_up':'volume_down',Math.abs(steps));}
+function finishDrag(e,commit){if(!drag||e.pointerId!==drag.id)return;if(commit)updateDrag(e);const steps=drag.steps;drag=null;$('knob').dataset.dragging='false';if(commit&&steps&&!busy&&online)send(steps>0?'volume_up':'volume_down',Math.abs(steps));else restoreVolume();}
 $('knob').addEventListener('pointerdown',e=>{if(drag||busy||!online||volume===null||e.button>0||e.isPrimary===false)return;const p=knobPoint(e);drag={id:e.pointerId,mode:p.radius<.50?'linear':'circular',lastAngle:p.angle,lastY:p.y,delta:0,steps:0};$('knob').dataset.dragging='true';$('knob').setPointerCapture(e.pointerId);e.preventDefault()});
 $('knob').addEventListener('pointermove',updateDrag);
 $('knob').addEventListener('pointerup',e=>finishDrag(e,true));
