@@ -90,24 +90,60 @@ function renderGuideCard(item){
   onair.innerHTML='<span>On now'+(nowTime?' · '+nowTime:'')+'</span><b>'+esc(item.programme||"Programme unavailable")+'</b>'+(item.synopsis?'<p class="sport-synopsis">'+esc(item.synopsis)+'</p>':'')+(item.next&&item.next.programme?'<div class="sport-next"><span>Next'+(nextTime?' · '+nextTime:'')+'</span><b>'+esc(item.next.programme)+'</b></div>':'');
   b.addEventListener("click",()=>stageEldoretAction("Channel "+no,()=>tune(b),b)); return b;
 }
+function renderTonightPick(item){
+  const no=String(item.channelno||"");
+  const st=Date.parse(item.start), et=Date.parse(item.end);
+  const live=Number.isFinite(st)&&Number.isFinite(et)&&st<=Date.now()&&Date.now()<et;
+  const b=document.createElement(live?"button":"article");
+  if(live)b.type="button";
+  b.className="sport-channel tonight-pick"+(live?" pick-live":" pick-upcoming");
+  b.dataset.channel=no;
+  const ukTime=v=>Number.isFinite(Date.parse(v))?new Date(v).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"}):"";
+  const time=[ukTime(item.start),ukTime(item.end)].filter(Boolean).join("–");
+  const category=String(item.category||"").toUpperCase();
+  b.innerHTML='<div class="pick-channel"><img class="sport-channel-logo" alt=""><span>'+esc(no+' · '+(item.channel||""))+'</span></div><div class="pick-timing">'+esc(live?"ON NOW":"COMING UP")+' · '+esc(time)+'</div><strong class="pick-title">'+esc(item.programme||"Programme unavailable")+'</strong><p class="pick-description">'+esc(item.synopsis||"")+'</p><small class="pick-genre">'+esc(category)+(live?' · TAP TO WATCH':'')+'</small>';
+  const logo=b.querySelector(".sport-channel-logo"); if(item.logo)logo.src=item.logo;else logo.hidden=true;
+  if(item.programmeuuid){
+    const art=programmeArtworkUrl(item.programmeuuid),probe=new Image();
+    probe.onload=()=>{b.style.setProperty("--programme-artwork",'url("'+art+'")');b.classList.add("has-programme-artwork");};
+    probe.src=art;
+  }
+  if(live){b.setAttribute("aria-label","Watch "+(item.programme||"programme")+" on channel "+no);b.addEventListener("click",()=>stageEldoretAction("Channel "+no,()=>tune(b),b));}
+  return b;
+}
+let tonightRequest=0;
 let guidePage=0;
 async function refreshGuide(){
  const group=document.body.dataset.guideGroup,grid=document.querySelector("#guideChannelGrid"); if(!group||!grid)return;
  const start=document.body.dataset.guideStart,end=document.body.dataset.guideEnd||"399";
+ const topPicks=document.body.dataset.guideTopPicks==="1";
+ const pickRequest=topPicks?++tonightRequest:0;
  try{
-   const topPicks=document.body.dataset.guideTopPicks==="1";
    const url=topPicks
      ? "/api/sky/top-picks?page="+guidePage+"&size=14"
      : start
-       ? "/api/sky/guide-range?start="+encodeURIComponent(start)+"&end="+encodeURIComponent(end)+"&page="+guidePage+"&size=14"
+       ? "/api/sky/guide-range?start="+encodeURIComponent(start)+"&end="+encodeURIComponent(end)+"&page="+guidePage+"&size=14"+(group==="hd"?"&format=hd":"")
        : "/api/sky/guide?group="+encodeURIComponent(group);
    const r=await fetch(url,{cache:"no-store"}),data=await r.json();
-   grid.replaceChildren(...(data.channels||[]).filter(x=>x.channelno).map(renderGuideCard));
+   if(topPicks&&pickRequest!==tonightRequest)return;
+   if(topPicks){
+     if(!r.ok||data.error)throw new Error(data.error||"Programme listings unavailable");
+     const cards=(data.channels||[]).filter(x=>x.channelno&&x.programme).map(renderTonightPick);
+     grid.replaceChildren(...cards);
+     if(!cards.length)grid.innerHTML='<div class="guide-empty">No more selected programmes for tonight.</div>';
+     const source=document.querySelector("#tonightSource");
+     if(source)source.textContent="Eldoret selections · "+(data.sources||0)+" HD channel schedules checked · UK broadcast times";
+     guidePage=data.page??guidePage;
+   }else grid.replaceChildren(...(data.channels||[]).filter(x=>x.channelno).map(renderGuideCard));
    const label=document.querySelector("#guidePageLabel"),prev=document.querySelector("#guidePrev"),next=document.querySelector("#guideNext");
    if(label)label.textContent=((data.page??0)+1)+" / "+(data.pages||1);
    if(prev)prev.disabled=(data.page??0)<=0;
    if(next)next.disabled=(data.page??0)>=(data.pages||1)-1;
- } catch(e){grid.innerHTML='<div class="guide-empty">Guide unavailable</div>';}
+ } catch(e){
+   if(topPicks&&pickRequest!==tonightRequest)return;
+   grid.innerHTML=topPicks?'<div class="guide-empty">Tonight’s programme listings are temporarily unavailable.</div>':'<div class="guide-empty">Guide unavailable</div>';
+   if(topPicks){const source=document.querySelector("#tonightSource");if(source)source.textContent="Programme feed unavailable · try again shortly";const label=document.querySelector("#guidePageLabel");if(label)label.textContent="—";for(const id of ["#guidePrev","#guideNext"]){const el=document.querySelector(id);if(el)el.disabled=true;}}
+ }
 }
 const gp=document.querySelector("#guidePrev"),gn=document.querySelector("#guideNext");
 if(gp)gp.addEventListener("click",()=>{if(guidePage>0){guidePage--;refreshGuide()}});

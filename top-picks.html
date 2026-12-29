@@ -1,11 +1,25 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Today’s Top Picks · Eldoret Home Automation</title><link rel="stylesheet" href="styles.css?v=57"><meta name="theme-color" content="#0b1018"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Eldoret"><link rel="manifest" href="manifest.webmanifest"></head>
-<body class="sport-page guide-page eldoret-shell" data-guide-group="top-picks" data-guide-top-picks="1"><header class="eldoret-header"><a href="nerd-control.html" class="eldoret-brand"><span aria-hidden="true">⌂</span><span>ELDORET<small>SKY Q · 1.4</small></span></a><div class="eldoret-clock"><time id="shellTime">—</time><span id="shellDate"></span></div><a class="sky-home-link" href="nerd-control.html">⌂ NERD CENTRAL</a><div class="shell-legacy-status" hidden><div class="status"><span></span>Sky Q connected</div></div></header>
+<title>Tonight’s Picks · Eldoret Home Automation</title><link rel="stylesheet" href="styles.css?v=57"><meta name="theme-color" content="#0b1018"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Eldoret"><link rel="manifest" href="manifest.webmanifest"><style id="tonight-programme-led">
+.tonight-page .tonight-source{margin:5px 0 0;font-size:11px;color:#bdcfe1}
+.tonight-page .tonight-pick{position:relative;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-end!important;gap:5px!important;min-height:210px!important;text-align:left!important;padding:12px!important;overflow:hidden;isolation:isolate;background-color:#10243a;color:#f3f8ff;cursor:default}
+.tonight-page .tonight-pick.pick-live{cursor:pointer;border-color:#50c69c!important}
+.tonight-page .tonight-pick.has-programme-artwork{background-image:linear-gradient(180deg,rgba(4,15,28,.18),rgba(4,15,28,.82) 40%,rgba(4,15,28,.98)),var(--programme-artwork)!important;background-size:cover!important;background-position:center!important}
+.tonight-page .pick-channel{display:flex;align-items:center;gap:6px;color:#d8e6ee;font-size:10px;font-weight:700;min-height:22px}
+.tonight-page .pick-channel .sport-channel-logo{width:26px!important;height:26px!important;object-fit:contain!important;position:static!important;max-width:26px!important}
+.tonight-page .pick-timing{font-size:10px;color:#9dc9e8;font-weight:800;letter-spacing:.04em}
+.tonight-page .pick-live .pick-timing{color:#90f1c1}
+.tonight-page .pick-title{display:block!important;font-size:17px!important;line-height:1.14!important;white-space:normal!important;overflow-wrap:anywhere}
+.tonight-page .pick-description{font-size:11px;line-height:1.25;margin:0;color:#c6d8e3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.tonight-page .pick-genre{font-size:9px;color:#acc9df;letter-spacing:.07em;font-weight:800}
+body.eldoret-shell.tonight-page>header.eldoret-header{box-sizing:border-box!important}
+@media(display-mode:standalone){body.eldoret-shell.tonight-page>header.eldoret-header{height:calc(64px + max(26px,env(safe-area-inset-top,0px)))!important;min-height:calc(64px + max(26px,env(safe-area-inset-top,0px)))!important;padding-top:calc(10px + max(26px,env(safe-area-inset-top,0px)))!important}}
+</style></head>
+<body class="sport-page guide-page eldoret-shell sky-modern-page tonight-page" data-guide-group="top-picks" data-guide-top-picks="1"><header class="eldoret-header"><a href="nerd-control.html" class="eldoret-brand"><span aria-hidden="true">⌂</span><span>ELDORET<small>SKY Q · 1.4</small></span></a><div class="eldoret-clock"><time id="shellTime">—</time><span id="shellDate"></span></div><a class="sky-home-link" href="nerd-control.html">⌂ NERD CENTRAL</a><div class="shell-legacy-status" hidden><div class="status"><span></span>Sky Q connected</div></div></header>
 <main>
 
 
-<div class="sky-subnav" aria-label="Sky Q sections"><a href="sky-control.html">Search</a><a href="sport.html">Sport</a><a href="movies.html">Movies</a><a href="news.html">News</a><a href="documentaries.html">Documentaries</a><a href="hd.html">HD</a><a href="plus1.html">+1</a><a href="music.html">Music</a><a href="sky-radio.html">Radio</a><a href="recordings.html">Recordings</a><a href="apps.html">Apps</a><a href="top-picks.html" class="active" aria-current="page">Today’s Top Picks</a></div>
+<div class="sky-subnav" aria-label="Sky Q sections"><a href="sky-control.html">Search</a><a href="sport.html">Sport</a><a href="movies.html">Movies</a><a href="news.html">News</a><a href="documentaries.html">Documentaries</a><a href="hd.html">HD</a><a href="plus1.html">+1</a><a href="music.html">Music</a><a href="sky-radio.html">Radio</a><a href="recordings.html">Recordings</a><a href="apps.html">Apps</a><a href="top-picks.html" class="active" aria-current="page">Tonight’s Picks</a></div>
 
 <div class="sport-now-row">
 <section class="now-watching sport-now" id="skyNowLive" aria-live="polite">
@@ -35,7 +49,7 @@
 </div>
 
 <section class="sport-section sport-all">
-  <div class="sport-section-head"><div><p class="eyebrow">SKY GUIDE</p><h2>Today’s Top Picks</h2></div><div class="radio-page-controls"><button id="guidePrev" aria-label="Previous top picks">‹</button><span id="guidePageLabel">1 / 1</span><button id="guideNext" aria-label="More top picks">›</button></div></div>
+  <div class="sport-section-head"><div><p class="eyebrow">ELDORET · WHAT TO WATCH</p><h2>Tonight’s Picks</h2><p id="tonightSource" class="tonight-source">Checking evening programmes (18:00–midnight UK time)…</p></div><div class="radio-page-controls"><button id="guidePrev" aria-label="Previous top picks">‹</button><span id="guidePageLabel">1 / 1</span><button id="guideNext" aria-label="More top picks">›</button></div></div>
   <div id="guideChannelGrid" class="sport-channel-grid sport-all-grid"></div>
 </section>
 
@@ -63,5 +77,5 @@
   </div>
 </div>
 </main>
-<script src="guide-sport.js?v=4"></script>
+<script src="guide-sport.js?v=5"></script>
 <script src="kiosk.js?v=3"></script><script src="mobile.js?v=3"></script></body></html>
