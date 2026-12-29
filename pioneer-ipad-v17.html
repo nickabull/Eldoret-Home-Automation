@@ -86,14 +86,32 @@ main{gap:8px;padding:8px 10px}
 
 /* Keep iPad home-screen status bar clear without enlarging the fixed viewport. */
 @media (display-mode: standalone), (any-pointer: coarse) {.stage{padding-top:max(34px,calc(env(safe-area-inset-top,0px) + 8px));}}
+</style><style id="pioneer-dial-v2">
+/* Fixed outer level scale, brushed-metal rotor and independent detent indicator. */
+.knob{--pointer:-145deg;--fill:0deg;--dial-face:#233e50;position:relative;isolation:isolate;transform:none!important;transition:filter .12s,box-shadow .12s;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:conic-gradient(from 215deg,#8be9d6 0deg,#ffdb6d var(--fill),#3c5360 var(--fill) 280deg,#07131c 280deg 360deg);border:2px solid #91c4d177;padding:0;box-shadow:0 8px 26px #000a,0 0 0 4px #1b3440aa,0 0 23px #32b8c325}
+.knob:before{inset:9%;background:radial-gradient(circle at 36% 24%,#a0acb82f 0%,transparent 37%),repeating-radial-gradient(circle at center,#364956 0px,#364956 1px,#263b4a 2px,#293e4c 3px);box-shadow:inset 0 0 0 2px #c1cbd775,inset 0 -8px 16px #0009,inset 0 6px 13px #cfdaea29,0 2px 5px #0008}
+.knob:after{content:"";position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle at 40% 20%,#4e6370,#203542 50%,#0a1b26 93%);border:1px solid #c2d1da3f;box-shadow:inset 0 0 13px #0009;pointer-events:none}
+.knobTicks{position:absolute;inset:1.5%;border-radius:50%;background:repeating-conic-gradient(from 215deg,#e9faffb3 0deg 1deg,transparent 1deg 7deg);-webkit-mask:radial-gradient(circle,transparent 0 91%,#000 92% 97%,transparent 98%);mask:radial-gradient(circle,transparent 0 91%,#000 92% 97%,transparent 98%);pointer-events:none}
+.knobPointer{position:absolute;inset:10%;z-index:2;border-radius:50%;transform:rotate(var(--pointer));transition:transform .13s ease-out;pointer-events:none}
+.knobPointer:before{content:"";position:absolute;left:calc(50% - 2px);top:0;width:4px;height:12%;background:#ffffdc;border-radius:4px;box-shadow:0 0 7px #ffe894}
+.knob[data-known="false"] .knobPointer{opacity:.2}
+.knobFace{z-index:3;inset:24% 19%;transform:none!important;pointer-events:none;text-shadow:0 1px 3px #000b}
+.knobFace span{font-size:clamp(8px,1vw,11px);font-weight:800;letter-spacing:.15em}
+.knobFace b{font-size:clamp(30px,5vw,66px);line-height:1.05;color:#f5ffff;font-weight:650}
+.knobFace small{font-size:clamp(7px,.75vw,10px);font-weight:650;line-height:1.2;text-align:center;min-height:2.4em;display:flex;align-items:center;justify-content:center}
+.knob[data-dragging="true"]{cursor:grabbing;filter:brightness(1.09);box-shadow:0 8px 26px #000a,0 0 0 4px #409ca08c,0 0 28px #5bddbd42}
+.knob[data-dragging="true"] .knobPointer{transition:none}
+.knob:disabled{cursor:not-allowed;filter:saturate(.8)}
+.knobGuide{line-height:1.25;font-size:10px;color:#c5dde5}
+@media(prefers-reduced-motion:reduce){.knob,.knobPointer{transition:none}}
 </style></head><body><div class="stage">
 <header><div class="brand"><strong>ELDORET · PIONEER 1.7</strong><small>KITCHEN AUDIO · XC-HM82D-K</small></div><div class="headerTools"><span id="connBadge" class="pill warn">CHECKING…</span><button id="check" class="headbutton">↻ REFRESH</button><a class="home headbutton" href="/nerd-control.html">⌂ NERD CENTRAL</a></div></header>
 <main>
   <div class="commandDeck">
     <section class="panel volumePanel" aria-label="Pioneer listening controls">
       <div class="panelHead"><div><div class="ey">AMPLIFIER · DIRECT CONTROLS</div><h2>Listening level</h2></div><span id="powerBadge" class="pill warn">POWER UNKNOWN</span></div>
-      <div class="knobArea"><button id="knob" class="knob" aria-label="Volume: drag one step at a time" disabled><span class="knobFace"><span>PIONEER VOLUME</span><b id="volume">—</b><small id="volumeLabel">RAW RECEIVER CODE</small></span></button></div>
-      <div class="knobGuide">Turn one step · REFRESH confirms actual volume</div>
+      <div class="knobArea"><button id="knob" class="knob" aria-label="Pioneer volume dial. Turn clockwise to increase or anticlockwise to decrease. Release to send." data-known="false" disabled><span class="knobTicks" aria-hidden="true"></span><span class="knobPointer" aria-hidden="true"></span><span class="knobFace"><span>PIONEER VOLUME</span><b id="volume">—</b><small id="volumeLabel">RAW RECEIVER CODE</small></span></button></div>
+      <div class="knobGuide">Turn or drag up/down · release to adjust · REFRESH verifies level</div>
       <div class="controls"><button id="down" disabled>− VOLUME</button><button id="mute" disabled>MUTE</button><button id="up" disabled>+ VOLUME</button></div>
     </section>
     <section class="panel commandPanel" aria-label="Pioneer power and source controls">
@@ -136,8 +154,12 @@ main{gap:8px;padding:8px 10px}
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
-let indicatedVolume=null;
-function drawVolume(level,estimated){if(level===null||!Number.isFinite(level)){$('knob').style.setProperty('--fill','0deg');return;}const fill=Math.max(0,Math.min(280,(level/50)*280));$('knob').style.setProperty('--fill',fill+'deg');$('volume').textContent=String(level);$('volumeLabel').textContent=estimated?'ESTIMATED · REFRESH TO VERIFY':'CONFIRMED RECEIVER LEVEL';}
+let indicatedVolume=null,volumeEstimated=false,lastControlAt=0;
+function calibratedLevel(raw){const v=raw===null?NaN:Number(raw);return v>=21&&v<=101&&(v-21)%4===0?(v-21)/4:v>101&&v<=135&&(v-61)%2===0?(v-61)/2:null;}
+function knobPosition(level){const k=$('knob'),known=level!==null&&Number.isFinite(level);const fill=known?Math.max(0,Math.min(280,(level/50)*280)):0;k.dataset.known=String(known);k.style.setProperty('--fill',fill+'deg');k.style.setProperty('--pointer',(-145+fill)+'deg');}
+function drawVolume(level,estimated){volumeEstimated=!!estimated;knobPosition(level);if(level===null||!Number.isFinite(level))return;$('volume').textContent=String(level);$('volumeLabel').textContent=estimated?'ESTIMATED · REFRESH TO VERIFY':'CONFIRMED RECEIVER LEVEL';}
+function restoreVolume(){if(indicatedVolume!==null)drawVolume(indicatedVolume,volumeEstimated);else{knobPosition(null);$('volume').textContent=volume??'—';$('volumeLabel').textContent=volume?'RAW RECEIVER CODE':'NO RECEIVER READING';}}
+function limitVolumeSteps(direction,requested){let count=Math.max(1,Math.min(3,Math.floor(Math.abs(requested))||1));if(indicatedVolume===null)return 1;if(direction>0)count=Math.min(count,Math.max(1,37-indicatedVolume));if(direction<0)count=Math.min(count,Math.max(1,indicatedVolume));return count;}
 
 let online=false,busy=false,muted=null,muteEstimated=false,volume=null,pending=null,timer=null,drag=null;
 const say=s=>{$('message').textContent=s};
@@ -152,7 +174,7 @@ async function check(silent=false){
    volume=j.volume!=null&&/^\d+$/.test(String(j.volume))?String(j.volume):null;
    muted=j.mute==='Muted'?true:j.mute==='Not muted'?false:null;muteEstimated=false;
    const raw=volume===null?null:Number(volume);
-   const calibrated=raw===null?null:(raw>=21&&raw<=101&&(raw-21)%4===0?String((raw-21)/4):raw>101&&raw<=135&&(raw-61)%2===0?String((raw-61)/2):null);
+   const calibrated=calibratedLevel(raw);
    indicatedVolume=calibrated===null?null:Number(calibrated);if(indicatedVolume!==null)drawVolume(indicatedVolume,false);else{$('volume').textContent=volume??'—';$('volumeLabel').textContent='RAW RECEIVER CODE';drawVolume(null,false);}$('power').textContent=j.power??'—';const inputNames={'01':'CD','02':'FM','17':'iPod','38':'INTERNET RADIO','44':'MUSIC SERVER','45':'FAVOURITES','51':'FRONT AUDIO IN','52':'LINE 1','55':'DAB','56':'BT AUDIO','58':'LINE 2','59':'DIGITAL IN'};
    $('input').textContent=j.input!=null?(inputNames[String(j.input).padStart(2,'0')]?inputNames[String(j.input).padStart(2,'0')]+' · '+String(j.input).padStart(2,'0'):String(j.input)):'—';
    $('muted').textContent=muted===null?'Unknown':muted?'MUTED':'NOT MUTED';$('muted').classList.toggle('active',muted===true);
@@ -166,31 +188,51 @@ async function check(silent=false){
  }catch(e){online=false;muted=null;muteEstimated=false;volume=null;indicatedVolume=null;$('volume').textContent='—';drawVolume(null,false);setPill('connBadge','NO RESPONSE','bad');say('Check failed: '+e.message)}
  finally{busy=false;buttons()}
 }
-async function send(action){
+async function send(action,requestedSteps=1){
  if(busy||!online)return;
  if(action==='mute_toggle'){if(muted===null)return;action=muted?'mute_off':'mute_on'}
- busy=true;buttons();say('Sending ONE '+action.replace('_',' ')+' command…');
+ const isVolume=action==='volume_up'||action==='volume_down',direction=action==='volume_up'?1:-1;
+ const count=isVolume?limitVolumeSteps(direction,requestedSteps):1;let sent=0,reply='',lastCommand=null,stopReason='';
+ busy=true;buttons();
  try{
-   const r=await fetch('/api/pioneer/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})});
+  for(let i=0;i<count;i++){
+   if(isVolume&&lastControlAt){const pause=Math.max(0,1350-(Date.now()-lastControlAt));if(pause){say('Waiting for receiver command interval…');await new Promise(resolve=>setTimeout(resolve,pause));}if(document.hidden){stopReason='Page not visible';break;}}
+   say(count>1?'Sending volume step '+(i+1)+' of '+count+'…':'Sending ONE '+action.replace('_',' ')+' command…');
+   lastControlAt=Date.now();const r=await fetch('/api/pioneer/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})});
    if(!r.ok&&!((r.headers.get('Content-Type')||'').includes('application/json')))throw Error('HTTP '+r.status+' · receiver command rejected');
-   const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Command not accepted');
-   if((action==='volume_up'||action==='volume_down')&&indicatedVolume!==null){indicatedVolume=Math.max(0,indicatedVolume+(action==='volume_up'?1:-1));drawVolume(indicatedVolume,true);}
+   const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Command not accepted');sent++;reply=j.reply||'';lastCommand=j.command||action;
+   if(isVolume&&indicatedVolume!==null){
+     const expected=Math.max(0,indicatedVolume+direction);
+     indicatedVolume=expected;drawVolume(indicatedVolume,true);
+     // A transport acknowledgement is not a volume reading. Only continue a
+     // multi-step gesture when the receiver actually replied with the expected VOL code.
+     const match=String(reply).trim().match(/^VOL(\d{1,3})$/i);
+     const observed=match?calibratedLevel(Number(match[1])):null;
+     if(i+1<count&&observed!==expected){stopReason='No matching receiver volume reply';break;}
+   }
    if(action==='mute_on'||action==='mute_off'){
      muted=action==='mute_on';muteEstimated=true;
      $('muted').textContent=muted?'MUTED · ESTIMATED':'NOT MUTED · ESTIMATED';
      $('muted').classList.toggle('active',muted);
    }
-   say(action.startsWith('source_')?'Source command '+(j.command||action)+' sent; '+(j.reply?'receiver reply: '+j.reply:'no receiver reply')+'. Press REFRESH to confirm the current source.': 'Command sent'+(j.reply?' · receiver reply: '+j.reply:' · no receiver reply')+'. REFRESH confirms actual receiver state.');
- }catch(e){say('Command failed: '+e.message);busy=false;buttons();return}
- busy=false;buttons();
+  }
+  if(isVolume&&(count>1||stopReason))say(sent+' of '+count+' volume steps sent'+(stopReason?' · '+stopReason+'. Remaining steps not sent':'')+'. REFRESH confirms actual level.');
+  else say(action.startsWith('source_')?'Source command '+(lastCommand||action)+' sent; '+(reply?'receiver reply: '+reply:'no receiver reply')+'. Press REFRESH to confirm the current source.':'Command sent'+(reply?' · receiver reply: '+reply:' · no receiver reply')+'. REFRESH confirms actual receiver state.');
+ }catch(e){say((sent?sent+' step(s) sent; stopped: ':'Command failed: ')+e.message+'. No automatic retry.')}
+ finally{busy=false;buttons();}
 }
 function propose(action,title,desc){if(!online||busy)return;cancel();pending=action;$('confirmTitle').textContent=title;$('confirmText').textContent=desc;$('confirm').hidden=false;timer=setTimeout(cancel,10000)}
-function angle(e){const r=$('knob').getBoundingClientRect();return Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI}
-$('knob').addEventListener('pointerdown',e=>{if(busy||!online||volume===null||e.button>0)return;drag={id:e.pointerId,last:angle(e),delta:0};$('knob').setPointerCapture(e.pointerId)});
-$('knob').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const a=angle(e);let d=a-drag.last;if(d>180)d-=360;if(d< -180)d+=360;drag.delta+=d;drag.last=a;$('knob').style.setProperty('--turn',Math.max(-22,Math.min(22,drag.delta))+'deg')});
-$('knob').addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag.delta;drag=null;$('knob').style.setProperty('--turn','0deg');if(Math.abs(d)>=12)send(d>0?'volume_up':'volume_down')});
-$('knob').addEventListener('pointercancel',()=>{drag=null;$('knob').style.setProperty('--turn','0deg')});
-$('knob').addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight'){e.preventDefault();send('volume_up')}if(e.key==='ArrowDown'||e.key==='ArrowLeft'){e.preventDefault();send('volume_down')}});
+function knobPoint(e){const r=$('knob').getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;return {angle:Math.atan2(dx,-dy)*180/Math.PI,radius:Math.hypot(dx,dy)/Math.max(1,r.width/2),y:e.clientY};}
+function previewSteps(d){const unit=d.mode==='linear'?14:18,threshold=unit*2/3,mag=Math.abs(d.delta);if(mag<threshold)return 0;const sign=Math.sign(d.delta);return sign*limitVolumeSteps(sign,Math.min(3,1+Math.floor((mag-threshold)/unit)));}
+function showPreview(d){const count=previewSteps(d);d.steps=count;if(!count){restoreVolume();return;}if(indicatedVolume!==null){const target=Math.max(0,indicatedVolume+count);knobPosition(target);$('volume').textContent=String(target);}const word=count>0?'UP':'DOWN';$('volumeLabel').textContent='RELEASE: '+word+' '+Math.abs(count)+' STEP'+(Math.abs(count)===1?'':'S');}
+function updateDrag(e){if(!drag||e.pointerId!==drag.id)return;const p=knobPoint(e);if(drag.mode==='linear'){drag.delta+=drag.lastY-p.y;drag.lastY=p.y;drag.delta=Math.max(-42,Math.min(42,drag.delta));}else if(p.radius>=.25){if(drag.lastAngle!==null){let d=p.angle-drag.lastAngle;if(d>180)d-=360;if(d< -180)d+=360;drag.delta+=d;}drag.lastAngle=p.angle;drag.delta=Math.max(-54,Math.min(54,drag.delta));}else drag.lastAngle=null;showPreview(drag);}
+function finishDrag(e,commit){if(!drag||e.pointerId!==drag.id)return;if(commit)updateDrag(e);const steps=drag.steps;drag=null;$('knob').dataset.dragging='false';restoreVolume();if(commit&&steps)send(steps>0?'volume_up':'volume_down',Math.abs(steps));}
+$('knob').addEventListener('pointerdown',e=>{if(drag||busy||!online||volume===null||e.button>0||e.isPrimary===false)return;const p=knobPoint(e);drag={id:e.pointerId,mode:p.radius<.50?'linear':'circular',lastAngle:p.angle,lastY:p.y,delta:0,steps:0};$('knob').dataset.dragging='true';$('knob').setPointerCapture(e.pointerId);e.preventDefault()});
+$('knob').addEventListener('pointermove',updateDrag);
+$('knob').addEventListener('pointerup',e=>finishDrag(e,true));
+$('knob').addEventListener('pointercancel',e=>finishDrag(e,false));
+$('knob').addEventListener('lostpointercapture',e=>finishDrag(e,false));
+$('knob').addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='ArrowLeft'){e.preventDefault();if(!e.repeat&&!drag)send(e.key==='ArrowUp'||e.key==='ArrowRight'?'volume_up':'volume_down')}});
 $('up').addEventListener('click',()=>send('volume_up'));$('down').addEventListener('click',()=>send('volume_down'));$('mute').addEventListener('click',()=>send('mute_toggle'));
 $('on').addEventListener('click',()=>propose('power_on','Power on Pioneer','Send a single POWER ON command to the kitchen receiver?'));
 $('off').addEventListener('click',()=>propose('power_off','Standby Pioneer','Place the kitchen receiver into standby?'));
