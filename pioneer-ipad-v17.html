@@ -85,7 +85,7 @@ main{gap:8px;padding:8px 10px}
 
 
 /* Keep iPad home-screen status bar clear without enlarging the fixed viewport. */
-@media (display-mode: standalone) {.stage{padding-top:max(34px,calc(env(safe-area-inset-top,0px) + 8px));}}
+@media (display-mode: standalone), (any-pointer: coarse) {.stage{padding-top:max(34px,calc(env(safe-area-inset-top,0px) + 8px));}}
 </style></head><body><div class="stage">
 <header><div class="brand"><strong>ELDORET · PIONEER 1.7</strong><small>KITCHEN AUDIO · XC-HM82D-K</small></div><div class="headerTools"><span id="connBadge" class="pill warn">CHECKING…</span><button id="check" class="headbutton">↻ REFRESH</button><a class="home headbutton" href="/nerd-control.html">⌂ NERD CENTRAL</a></div></header>
 <main>
