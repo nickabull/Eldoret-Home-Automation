@@ -38,6 +38,10 @@ main{width:89%;grid-template-rows:minmax(0,21fr) minmax(0,18fr) minmax(0,8fr) mi
 
 /* Keep iPad home-screen status bar clear without enlarging the fixed viewport. */
 @media (display-mode: standalone), (any-pointer: coarse) {.stage{padding-top:max(34px,calc(env(safe-area-inset-top,0px) + 8px));}}
+</style><style id="wan2-chart-v2">
+.traffic{grid-template-columns:minmax(0,158px) minmax(0,1fr);gap:9px;align-items:stretch;padding:7px 10px}.trafficSummary{display:flex;min-width:0;flex-direction:column;justify-content:center;gap:1px}.trafficSummary .ey{font-size:10px;letter-spacing:.09em;white-space:nowrap}.trafficSummary p{font-size:10px;line-height:1.2}.wanLegend{display:flex;align-items:center;gap:4px;color:#dceff7!important;font-variant-numeric:tabular-nums;white-space:nowrap}.wanLegend b{margin-left:auto;font-size:11px}.wanSwatch{width:9px;height:3px;background:#82e3c0;border-radius:2px;flex:none}.wanSwatch.up{background:#91b9ff}.wanPeakLabel{color:#b5cad5!important;font-size:9px!important}.wanRange{display:flex;gap:4px;margin:3px 0 1px}.wanRange button{font:700 9px system-ui;border:1px solid #628995;background:#103040;color:#d8edf4;border-radius:5px;padding:4px 6px;min-height:30px;cursor:pointer}.wanRange button[aria-pressed=true]{border-color:#82e3c0;color:#c1f5e4;background:#1d514c}.wanRange button:focus-visible{outline:2px solid #f3d09c}.wanPlot{position:relative;min-width:0;min-height:0;display:flex;align-items:stretch}.wanPlot svg{width:100%;height:100%;min-height:0;flex:1}.traffic svg text{font:10px system-ui,-apple-system,sans-serif;fill:#d4e6ee;font-variant-numeric:tabular-nums}.traffic svg .wanEmpty{fill:#b3c8d3;font-size:11px}.traffic svg .wanUnit{font-size:9px;fill:#b7cfd8}.traffic #trafficNote{font-size:9px;color:#b3d6e0}
+@media(max-width:1050px){.traffic{grid-template-columns:minmax(0,145px) minmax(0,1fr);padding:5px 7px;gap:6px}.wanRange button{padding:3px 5px;min-height:28px}.trafficSummary p{font-size:9px}}
+@media(max-width:700px){.traffic{grid-template-columns:minmax(0,110px) minmax(0,1fr)}.trafficSummary .ey{font-size:8px}.wanLegend b{font-size:9px}.wanRange button{font-size:8px;padding:2px 3px}}
 </style></head><body><div class="stage">
 <header><div class="brand"><strong>ELDORET · INTERNET & WI-FI 1.4</strong><small>DRAYTEK 2865 · UNIFI ACCESS POINTS</small></div><div class="tools"><span id="checked" class="stamp">Checking…</span><button id="refresh" type="button">↻ REFRESH</button><a href="/nerd-control.html">⌂ NERD CENTRAL</a></div></header>
 <main>
@@ -48,7 +52,7 @@ main{width:89%;grid-template-rows:minmax(0,21fr) minmax(0,18fr) minmax(0,8fr) mi
 <article class="panel metric"><span class="name">CPU USAGE</span><strong id="cpu">—</strong><small>Reported by DrayTek</small></article>
 <article class="panel metric"><span class="name">MEMORY USAGE</span><strong id="memory">—</strong><small>Reported by DrayTek</small></article>
 </div></div>
-<section class="panel traffic"><div><div class="ey">WAN2 TRAFFIC</div><p>Incoming: mint</p><p>Outgoing: blue</p><p id="trafficNote">Awaiting samples</p></div><svg id="plot" viewBox="0 0 600 100" role="img" aria-label="WAN traffic graph"></svg></section>
+<section class="panel traffic" aria-label="WAN2 traffic history"><div class="trafficSummary"><div class="ey">WAN2 TRAFFIC · Mbps</div><p class="wanLegend"><i class="wanSwatch down"></i>Download <b id="peakDown">—</b></p><p class="wanLegend"><i class="wanSwatch up"></i>Upload <b id="peakUp">—</b></p><p class="wanPeakLabel">Peak in displayed window</p><div class="wanRange" aria-label="Traffic history range"><button type="button" data-wan-seconds="60" aria-pressed="false">1 MIN</button><button type="button" data-wan-seconds="300" aria-pressed="true">5 MIN</button></div><p id="trafficNote" aria-live="polite">Awaiting samples</p></div><div class="wanPlot"><svg id="plot" viewBox="0 0 600 120" role="img" aria-label="WAN2 traffic graph, awaiting samples"></svg></div></section>
 <section class="panel strip"><div class="stat"><span class="ey">WAN2 LINK</span><strong id="link">—</strong></div><div class="stat"><span class="ey">ROUTER UPTIME</span><strong id="uptime">—</strong></div><div class="stat"><span class="ey">FIRMWARE</span><strong id="firmware">—</strong></div><div class="stat"><span class="ey">LAST ROUTER READING</span><strong id="last">—</strong></div></section>
 <section class="wifi"><div class="wifiHead"><div><span class="ey">WI-FI · UNIFI</span><h2>Access points</h2><p id="wifiStatus">Waiting for UniFi telemetry</p></div><button id="wifiRefresh" type="button">↻ REFRESH WI-FI</button></div><div class="apGrid" id="apGrid">
 <article class="panel ap" id="ap0"><div class="apTitle"><strong>Office / Kitchen</strong><span>CHECKING</span></div><div class="apInfo">10.0.0.6</div><div class="apLine"><b>—</b><b>—</b></div><div class="apFoot">Waiting for Wi-Fi data</div></article>
@@ -59,7 +63,45 @@ main{width:89%;grid-template-rows:minmax(0,21fr) minmax(0,18fr) minmax(0,8fr) mi
 <script>
 (()=>{'use strict';const $=id=>document.getElementById(id),num=v=>typeof v==='number'&&Number.isFinite(v),fixed=(v,n=1)=>num(v)?v.toFixed(n):'—',time=x=>{const d=new Date(x||'');return Number.isFinite(d.getTime())?d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—'},age=x=>Date.now()-Date.parse(x||'');
 let busyRouter=false,busyWifi=false;
-function chart(history){const el=$('plot'),data=(Array.isArray(history)?history:[]).slice(-60);while(el.firstChild)el.removeChild(el.firstChild);const ns='http://www.w3.org/2000/svg',max=Math.max(1,...data.flatMap(x=>[x.download,x.upload]).filter(num))*1.12;function path(key){let s='',previous=false;data.forEach((point,i)=>{if(!num(point[key])){previous=false;return;}const x=12+i*576/59,y=86-point[key]/max*74;s+=(previous?'L':'M')+x+','+y;previous=true;});return s;}for(const [key,color] of [['download','#82e3c0'],['upload','#91b9ff']]){const pathNode=document.createElementNS(ns,'path');pathNode.setAttribute('d',path(key));pathNode.setAttribute('stroke',color);pathNode.setAttribute('fill','none');pathNode.setAttribute('stroke-width','2');el.append(pathNode);}for(const y of [15,40,65,86]){const line=document.createElementNS(ns,'line');for(const [k,v] of Object.entries({x1:0,y1:y,x2:600,y2:y,stroke:'#7fa7b144','stroke-dasharray':'3 6'}))line.setAttribute(k,String(v));el.insertBefore(line,el.firstChild);}}
+let wanWindow=300,wanHistory=[],wanStatus='Awaiting samples',wanLastSize='';
+const wanValue=v=>num(v)&&v>=0;
+const wanTime=t=>new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(t);
+function wanStep(maximum){const raw=Math.max(.1,maximum/4),p=10**Math.floor(Math.log10(raw)),n=raw/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p;}
+function chart(history,status){
+ if(Array.isArray(history))wanHistory=history.slice();
+ if(typeof status==='string')wanStatus=status;
+ const el=$('plot'),rect=el.getBoundingClientRect(),w=Math.max(250,Math.round(rect.width||600)),h=Math.max(84,Math.round(rect.height||120));
+ wanLastSize=w+'x'+h;el.setAttribute('viewBox','0 0 '+w+' '+h);el.replaceChildren();
+ const ns='http://www.w3.org/2000/svg';
+ function shape(tag,attrs,txt){const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));if(txt!==undefined)node.textContent=txt;el.append(node);return node}
+ const unique=new Map();
+ for(const p of wanHistory){if(!p||typeof p!=='object')continue;const t=Date.parse(p.at||'');if(Number.isFinite(t))unique.set(t,{t,download:wanValue(p.download)?p.download:null,upload:wanValue(p.upload)?p.upload:null});}
+ const all=[...unique.values()].sort((a,b)=>a.t-b.t),end=all.at(-1)?.t;
+ const start=Number.isFinite(end)?end-wanWindow*1000:null;
+ const data=all.filter(p=>p.t>=start&&p.t<=end),peak=k=>{const v=data.map(p=>p[k]).filter(wanValue);return v.length?Math.max(...v):null};
+ const down=peak('download'),up=peak('upload'),peakLabel=v=>wanValue(v)?v.toFixed(v>=10?1:2):'—';
+ $('peakDown').textContent=peakLabel(down);$('peakUp').textContent=peakLabel(up);
+ $('trafficNote').textContent=wanStatus+(data.length?' · '+data.length+' samples':'');
+ const L=45,R=w-16,T=7,B=h-22,plotW=Math.max(1,R-L),plotH=Math.max(1,B-T);
+ const highest=Math.max(down??0,up??0),step=wanStep(highest),top=step*Math.max(highest===0?4:2,Math.ceil(highest/step)),digits=step<.1?2:step<1?1:0;
+ const label=v=>Number(v.toFixed(Math.max(digits,step%1!==0?2:0))).toString();
+ const x=t=>L+(t-start)/Math.max(1,end-start)*plotW,y=v=>B-v/top*plotH;
+ for(let j=0;j<=Math.round(top/step);j++){const value=j*step,Y=y(value);shape('line',{x1:L,y1:Y,x2:R,y2:Y,stroke:'#94b8c54a','stroke-dasharray':j===0?'none':'3 5'});shape('text',{x:L-6,y:Y+3,'text-anchor':'end'},label(value));}
+ shape('line',{x1:L,y1:T,x2:L,y2:B,stroke:'#a9c7ce88'});
+ shape('text',{x:3,y:h-5,class:'wanUnit'},'UK time');
+ if(!data.length||(!wanValue(down)&&!wanValue(up))){shape('text',{x:(L+R)/2,y:(T+B)/2,'text-anchor':'middle',class:'wanEmpty'},'No measured traffic samples');el.setAttribute('aria-label','WAN2 traffic history: no measured samples');return;}
+ const ticks=w<460?2:4;
+ for(let i=0;i<=ticks;i++){const t=start+i*(end-start)/ticks,X=x(t);shape('line',{x1:X,y1:T,x2:X,y2:B,stroke:'#94b8c526'});shape('text',{x:X,y:h-5,'text-anchor':i===0?'start':i===ticks?'end':'middle'},wanTime(t));}
+ for(const [key,color] of [['download','#82e3c0'],['upload','#91b9ff']]){
+  let d='',last=null,valid=null;
+  for(const point of data){if(!wanValue(point[key])){last=null;continue;}const X=x(point.t),Y=y(point[key]);d+=(last&&point.t-last.t<=12500?'L':'M')+X.toFixed(2)+','+Y.toFixed(2);last=point;valid={X,Y,t:point.t};}
+  if(d)shape('path',{d,stroke:color,fill:'none','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'});
+  if(valid)shape('circle',{cx:valid.X,cy:valid.Y,r:3,fill:color,stroke:'#071725','stroke-width':1});
+ }
+ el.setAttribute('aria-label','WAN2 '+(wanWindow/60)+' minute '+wanStatus+'. Download peak '+peakLabel(down)+' Mbps, upload peak '+peakLabel(up)+' Mbps. Latest sample '+wanTime(end)+' UK time.');
+}
+document.querySelectorAll('[data-wan-seconds]').forEach(btn=>btn.addEventListener('click',()=>{wanWindow=Number(btn.dataset.wanSeconds)===60?60:300;document.querySelectorAll('[data-wan-seconds]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));chart();}));
+if(typeof ResizeObserver==='function'){const wanResize=new ResizeObserver(()=>{const r=$('plot').getBoundingClientRect(),size=Math.max(250,Math.round(r.width||600))+'x'+Math.max(84,Math.round(r.height||120));if(size!==wanLastSize)chart();});wanResize.observe($('plot'));}
 async function loadRouter(){if(busyRouter)return;busyRouter=true;$('refresh').disabled=true;
  try{const r=await fetch('/api/router/status',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const p=await r.json();
  const elapsed=age(p.checked_at),hasReading=Number.isFinite(elapsed),fresh=hasReading&&elapsed>=-5000&&elapsed<20000;
@@ -81,13 +123,12 @@ async function loadRouter(){if(busyRouter)return;busyRouter=true;$('refresh').di
  $('uptime').textContent=show&&num(p.uptime_seconds)?Math.floor(p.uptime_seconds/86400)+'d '+Math.floor(p.uptime_seconds%86400/3600)+'h':'—';
  $('firmware').textContent=show?(p.firmware||'—'):'—';
  $('last').textContent=time(p.checked_at);
- $('trafficNote').textContent=live?'Live samples':lastKnown?'Previous samples':'Awaiting fresh SNMP samples';
- chart(p.history);
+ chart(Array.isArray(p.history)?p.history:[],live?'Live · 5s':lastKnown?'Last known':Array.isArray(p.history)&&p.history.length?'Last known · offline':'Awaiting fresh readings');
  $('checked').textContent=hasReading?'Checked '+time(p.checked_at):'Connecting…';
  }catch(e){$('routerBadge').className='pill bad';$('routerBadge').textContent='UNAVAILABLE';
  $('routerMessage').textContent='Router status request failed: '+e.message;
  for(const id of ['down','up','cpu','memory','link','uptime','firmware','last'])$(id).textContent='—';
- $('trafficNote').textContent='No current readings';chart([]);
+ chart(undefined,'Last known · offline');
  }finally{busyRouter=false;$('refresh').disabled=false;}
 }
 const expected=[['Office / Kitchen','10.0.0.6'],['Utility','10.0.0.7'],['Garden','10.0.0.8'],['Landing','10.0.0.9']];
