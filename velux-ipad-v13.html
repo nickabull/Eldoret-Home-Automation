@@ -100,6 +100,15 @@ main{width:72%;gap:6px;grid-template-rows:minmax(0,13fr) minmax(0,53fr) minmax(0
 
 /* Keep iPad home-screen status bar clear without enlarging the fixed viewport. */
 @media (display-mode: standalone), (any-pointer: coarse) {.stage{padding-top:max(34px,calc(env(safe-area-inset-top,0px) + 8px));}}
+
+/* One continuous photo below the real header, including iPad safe area. */
+.stage{--velux-safe-top:0px;--velux-header-height:54px}
+@media (display-mode: standalone), (any-pointer: coarse) {.stage{--velux-safe-top:max(34px,calc(env(safe-area-inset-top,0px) + 8px))}}
+.stage:before,.stage:after{top:calc(var(--velux-safe-top) + var(--velux-header-height));pointer-events:none}
+.stage:before{background-position:64% center;opacity:.95}
+header{position:relative;z-index:4;background:#041725}
+.art-view{top:calc(var(--velux-safe-top) + var(--velux-header-height) + 10px);background:none;box-shadow:none}
+.art-view:after{background:none}
 </style></head><body><div class="stage"><header><div class="brand"><strong>ELDORET · VELUX 1.3</strong><small>LIVE CLIMATE · TWO ROOF WINDOWS</small></div><div class="tools"><span class="stamp" id="checked">Checking…</span><button id="refresh" type="button">↻ REFRESH</button><a href="/nerd-control.html">⌂ NERD CENTRAL</a></div></header>
 <div class="art-view" aria-hidden="true"><span class="art-credit">VELUX · ROOF WINDOWS</span></div>
 <main><section class="panel summary"><div><span class="ey">VELUX ACTIVE · LOCAL HOMEKIT</span><h1>Roof windows & climate</h1><span class="muted" id="summaryInfo">Reading HomeKit sensors…</span></div><span class="status bad" id="status">CONNECTING</span></section>
