@@ -554,6 +554,21 @@ function detectNewAlerts(){
  showQueuedAlert();
 }
 
+function dishwasherAlerts(p, previous=[]){
+ const devices=Array.isArray(p.devices)?p.devices:[], out=[];
+ for(const name of ['Main Kitchen Dishwasher','Back Kitchen Dishwasher']){
+  const d=devices.find(x=>x.name===name), slug=name.startsWith('Main')?'main':'back';
+  for(const [type,label] of [['salt','salt'],['rinse_aid','rinse aid']]){
+   const key='dishwasher:'+slug+':'+type, prior=previous.find(x=>x.key===key);
+   const current=!p.stale&&p.sse_connected===true&&d?.connected===true?d.refill?.[type]:null;
+   if(current?.severity==='low'||current?.severity==='empty'){
+    const text=(current.severity==='empty'?'Refill now: ':'Low ')+label+' · '+name;
+    out.push({key,text:current.clear_pending_at?text+' · checking clearance':text,href:'appliance-detail-v10.html?name='+encodeURIComponent(name)});
+   }else if(current?.severity!=='cleared'&&prior){out.push({...prior,text:prior.text.replace(/ · awaiting fresh status$/,'')+' · awaiting fresh status'});}
+  }
+ }
+ return out;
+}
 function setAlerts(source,items){
  alertSources.set(source,items);
  alerts.clear();for(const [key,values] of alertSources)for(const a of values)alerts.set(key+':'+a.key,a);
@@ -914,7 +929,7 @@ const jobs=[
 {id:'energy',url:'/api/ariya/status',fn:p=>{energy.car=p;energyPaint()}},
 {id:'energy',url:'/api/zappi/status',fn:p=>{energy.zappi=p;energyPaint()}},
 {id:'ps5',url:'/api/playstation/activity',fn:p=>{const n=p.psn||{},c=p.live||{};paint('ps5',c.online?'ok':'unknown',n.game||c.running_app_name||(c.online?'PS5 online':'OFFLINE'),n.game?'Now playing · PSN':n.connected?'PSN: '+label(n.online_status):'GAME —',n.checked_at||p.observed_at)}},
-{id:'appliances',url:'/api/home-connect/status',fn:p=>{const a=Array.isArray(p.devices)?p.devices:[];const connected=a.filter(x=>x.connected).length;paint('appliances',connected?'ok':'unknown',connected+' / '+a.length+' linked',a.filter(x=>x.connected).slice(0,2).map(x=>x.name||'Connected appliance').join(' · ')||'Home Connect',p.checked_at);const found=[];for(const d of a){if(!d.connected)continue;for(const [k,v] of Object.entries(d.status||{})){if(/salt|rinseaid/i.test(k)&&(/empty|low|refill|replace|true/i.test(String(v))||v===1)){found.push({key:(d.name||'appliance')+k,text:(/salt/i.test(k)?'Low salt: ':'Rinse aid: ')+(d.name||'dishwasher'),href:'appliances.html'})}}}setAlerts('appliances',found);heroReading('status',connected+' appliance'+(connected===1?'':'s')+' online'+(found.length?' · '+found.length+' alert'+(found.length===1?'':'s'):''))}},
+{id:'appliances',url:'/api/home-connect/status',fn:p=>{const a=Array.isArray(p.devices)?p.devices:[];const connected=a.filter(x=>x.connected).length;paint('appliances',connected?'ok':'unknown',connected+' / '+a.length+' linked',a.filter(x=>x.connected).slice(0,2).map(x=>x.name||'Connected appliance').join(' · ')||'Home Connect',p.checked_at);const found=dishwasherAlerts(p,alertSources.get('appliances')||[]);setAlerts('appliances',found);heroReading('status',connected+' appliance'+(connected===1?'':'s')+' online'+(found.length?' · '+found.length+' alert'+(found.length===1?'':'s'):''))}},
 {id:'velux',url:'/api/velux/status',fn:p=>{const temp=p.climate?.temperature;const ws=Array.isArray(p.windows)?p.windows:[];paint('velux',p.connected?'ok':'unknown',num(temp)?temp.toFixed(1)+'°C':'Temp —',ws.length?ws.length+' windows · '+ws.filter(w=>num(w.current_position)&&w.current_position>0).length+' open':'WINDOWS —',p.checked_at);heroReading('windows',(num(temp)?temp.toFixed(1)+'°C':'Temp —')+(ws.length?' · '+ws.length+' windows':''))}},
 {id:'network',url:'/api/unifi/status',fn:p=>{network.wifi=p;networkPaint()}},
 {id:'network',url:'/api/router/status',fn:p=>{network.router=p;networkPaint()}},
