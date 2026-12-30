@@ -17,7 +17,7 @@ body.dishwasher-page .hc-details-view{max-height:calc(100dvh - 225px)}
 @media(max-width:560px){.dw-main{grid-template-columns:1fr}.dw-maintenance{grid-template-columns:1fr}.dw-timer .dw-digits{font-size:50px}}
 </style><style id="ipad-kitchen-safe-area-dec29">@media (display-mode: standalone), (any-pointer: coarse){header{box-sizing:border-box;padding-top:max(34px,calc(env(safe-area-inset-top,0px) + 10px))}main{padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}.hc-details-view,body.dishwasher-page .hc-details-view{max-height:calc(100dvh - 260px - max(0px,calc(env(safe-area-inset-top,0px) - 24px)))}}@media(max-width:520px){.hc-details-view,body.dishwasher-page .hc-details-view{max-height:none}}
 </style></head><body><header><div><strong>ELDORET · APPLIANCE 1.1</strong><small>HOME CONNECT · MONITORING</small></div><div class="tools"><span id="checked">Checking…</span><button id="pageRefresh">↻ REFRESH</button><a href="appliance-menu.html">APPLIANCES</a><a href="nerd-control.html">⌂ NERD CENTRAL</a></div></header><main><section class="hero"><div><div class="ey">LIVE APPLIANCE STATUS</div><h1 id="hcDialogTitle">Appliance</h1><p class="hc-subtitle" id="hcDialogSubtitle">Checking connection…</p></div><div class="readout"><span class="pill" id="connection">CHECKING</span><strong id="operating">—</strong></div></section><section class="detail"><nav class="hc-tabs" aria-label="Appliance details"><button data-tab="overview" aria-selected="true">Overview</button><button data-tab="programmes" aria-selected="false">Programmes</button><button data-tab="settings" aria-selected="false">Settings</button><button data-tab="activity" aria-selected="false">Activity</button><button data-tab="controls" aria-selected="false">Controls</button></nav><div class="hc-details-view" id="hcDetailContent" aria-live="polite">Loading appliance data from Bulldog…</div></section><p class="foot">Monitoring only · reported values from Home Connect · no remote appliance activation</p></main><script>
-(()=>{const $=id=>document.getElementById(id);const chosen=new URLSearchParams(location.search).get("name");let busy=false,current=null,currentTab='overview',currentDetail=null,latest=[],events=[],health={stale:true,sse_connected:false};const isMainDish=chosen==='Main Kitchen Dishwasher';if(isMainDish)document.body.classList.add('dishwasher-page');
+(()=>{const $=id=>document.getElementById(id);const chosen=new URLSearchParams(location.search).get("name");let busy=false,current=null,currentTab='overview',currentDetail=null,latest=[],events=[],health={stale:true,sse_connected:false};const isMainDish=['Main Kitchen Dishwasher','Back Kitchen Dishwasher'].includes(chosen);if(isMainDish)document.body.classList.add('dishwasher-page');
 const states={Inactive:'Idle',Ready:'Ready',Run:'Running',Finished:'Finished',Pause:'Paused',DelayedStart:'Scheduled',Error:'Attention needed'};
 const fmt=v=>typeof v==='string'?v.split('.').pop():String(v);
 const label=k=>String(k).replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_/g,' ');
@@ -62,12 +62,22 @@ function dwCountdown(d,h,now){
 function dwClock(s){if(s===null)return '—:—';const t=Math.max(0,Math.round(s));return [Math.floor(t/3600),Math.floor(t%3600/60),t%60].map(x=>String(x).padStart(2,'0')).join(':');}
 function updateDwTimer(){if(!current||!isMainDish||currentTab!=='overview')return;const el=$('dwTimer');if(!el)return;const v=dwCountdown(current,health,Date.now());el.dataset.state=v.state;$('dwDigits').textContent=v.caption==='CYCLE COMPLETE'?'DONE':dwClock(v.seconds);$('dwCaption').textContent=v.caption;$('dwFinish').textContent=v.finish?'Expected finish '+v.finish.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):v.seconds===0&&v.state==='active'?'Waiting for appliance to confirm completion':v.state==='stale'?'Time can change; waiting for fresh telemetry':v.caption==='NOT RUNNING'?'Ready for the next cycle':v.caption==='CYCLE COMPLETE'?'Unload when ready':'';}
 function dwMaintenance(d,keys){
+ const group=keys.includes('SaltNearlyEmpty')?'salt':keys.includes('RinseAidNearlyEmpty')?'rinse_aid':null;
+ const refill=group&&d.refill?.[group];
+ if(group && refill){
+   const freshness=(!d.connected||health.stale||!health.sse_connected)?' · Last reported':'';
+   if(refill.clear_pending_at)return {state:'warning',value:refill.severity==='empty'?'REFILL NOW':'ATTENTION',detail:'Waiting to confirm the warning cleared'+freshness};
+   if(refill.severity==='empty')return {state:'bad',value:'REFILL NOW',detail:'Appliance reported empty'+freshness};
+   if(refill.severity==='low')return {state:'warning',value:'LOW · REFILL',detail:'Appliance reported low levels'+freshness};
+   if(refill.severity==='cleared')return {state: freshness?'unknown':'good',value:'CLEARED',detail:'Latest observed warning cleared'+freshness};
+   return {state:'unknown',value:'NOT REPORTED',detail:'Waiting for an appliance event'};
+ }
  const eventMap=d.maintenance||{};const present=[];const observed=[];
  for(const k of keys){const v=eventMap[k];if(!v||!v.value)continue;const state=fmt(v.value);observed.push(v);
  if(state==='Present'||state==='Confirmed')present.push(k);}
  if(present.some(k=>/Lack|Blocked/.test(k)))return {state:'bad',value:'REFILL NOW',detail:'Appliance reported empty'};
  if(present.length)return {state:'warning',value:'ATTENTION',detail:'Appliance reported a maintenance warning'};
- if(observed.length&&observed.every(x=>fmt(x.value)==='Off'))return {state:'good',value:'CLEARED',detail:'Latest observed warning cleared'};
+ if(observed.length&&observed.every(x=>fmt(x.value)==='Off'))return {state:group?'unknown':'good',value:group?'NOT CONFIRMED':'CLEARED',detail:group?'Awaiting verified refill status':'Latest observed warning cleared'};
  return {state:'unknown',value:'NOT REPORTED',detail:'Waiting for an appliance event'};
 }
 function drawDwOverview(d,s,out){
